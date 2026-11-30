@@ -1,0 +1,94 @@
+{
+  "name": "Microsoft Edge 158 Cloud Browser",
+  "description": "Microsoft Edge streamed to a tab, with a login and a saved profile.",
+  "category": "Other",
+  "tags": [
+    "edge",
+    "microsoft-edge",
+    "browser",
+    "cloud-browser",
+    "remote-browser",
+    "selkies",
+    "web-browser"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/globe.svg",
+  "upstream": {
+    "repo": "linuxserver/docker-msedge",
+    "version": "158.0.4370.45-1-ls219",
+    "image": "ghcr.io/linuxserver/msedge:158.0.4370.45-1-ls219@sha256:70b921cd4857dacaca4d81fd7468ca04215c877fa3405a4c97179cd5449a725a",
+    "edge": "microsoft-edge-stable 158.0.4370.45-1",
+    "base": "baseimage-selkies:debiantrixie",
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "Browser": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/globe.svg",
+      "source": {
+        "repo": "baranberkay96/edge-browser-railway",
+        "rootDirectory": "/services/browser"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": "/healthz",
+      "healthcheckTimeout": 600,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": true,
+      "targetPort": 3000,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/config"
+      },
+      "variables": {
+        "PASSWORD": {
+          "defaultValue": "${{secret(32)}}",
+          "description": "Browser login password, generated at deploy (copy it from this variable). Min 8 chars, 12+ recommended. Without a valid one the login stays locked.",
+          "required": false
+        },
+        "CUSTOM_USER": {
+          "defaultValue": "edge",
+          "description": "Browser login name (letters, digits, . _ @ -). Invalid names fall back to 'edge'.",
+          "required": false
+        },
+        "PORT": {
+          "defaultValue": "3000",
+          "description": "Port of the web server (nginx). The public domain and the healthcheck use it. 3001 and 8082 are used internally.",
+          "required": false
+        },
+        "TZ": {
+          "defaultValue": "Etc/UTC",
+          "description": "Time zone that web pages see, e.g. Europe/Istanbul.",
+          "required": false
+        },
+        "TITLE": {
+          "defaultValue": "Microsoft Edge",
+          "description": "Browser tab title of the streaming page.",
+          "required": false
+        },
+        "RAILWAY_SHM_SIZE_BYTES": {
+          "defaultValue": "1073741824",
+          "description": "Shared memory (/dev/shm) for Edge: 1 GiB. Railway's default is 64 MB; below 512 MiB Edge falls back to /tmp.",
+          "required": false
+        },
+        "APT_PACKAGES": {
+          "defaultValue": "",
+          "description": "Optional. Debian packages (space-separated) reinstalled in the background after every redeploy, e.g. 'fonts-noto-cjk'.",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "15",
+          "description": "Seconds between stop signal and kill on redeploy, so Edge can save its profile and shut down cleanly.",
+          "required": false
+        },
+        "EDGE_CLI": {
+          "defaultValue": "",
+          "description": "Optional. Start page and/or Edge flags, space-separated, e.g. 'https://example.com --lang=de'. Applied after a redeploy.",
+          "required": false
+        }
+      }
+    }
+  },
+  "buckets": []
+}
